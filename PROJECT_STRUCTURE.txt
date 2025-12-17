@@ -1,0 +1,295 @@
+EcoScooter - Полная структура проекта
+=====================================
+
+Practice8/
+│
+├── pom.xml                                    # Root Maven POM
+├── Dockerfile                                 # Multi-stage Dockerfile для всех сервисов
+├── .dockerignore
+├── .gitignore
+├── mvnw                                       # Maven Wrapper
+├── README.md                                  # Основная документация
+├── SETUP.md                                   # Руководство по установке
+├── ARCHITECTURE.md                            # Описание архитектуры
+├── PROJECT_STRUCTURE.txt                      # Этот файл
+│
+├── build-all.sh                               # Скрипт сборки всех сервисов
+├── deploy-k8s.sh                              # Скрипт деплоя в Kubernetes
+├── cleanup-k8s.sh                             # Скрипт очистки K8s
+│
+├── infra-discovery/                           # Eureka Discovery Server (8761)
+│   ├── pom.xml
+│   └── src/
+│       └── main/
+│           ├── java/com/ecoscooter/discovery/
+│           │   └── DiscoveryServerApplication.java
+│           └── resources/
+│               └── application.yaml
+│
+├── infra-config/                              # Config Server (8888)
+│   ├── pom.xml
+│   └── src/
+│       └── main/
+│           ├── java/com/ecoscooter/config/
+│           │   └── ConfigServerApplication.java
+│           └── resources/
+│               └── application.yaml
+│
+├── infra-gateway/                             # API Gateway (8080)
+│   ├── pom.xml
+│   └── src/
+│       └── main/
+│           ├── java/com/ecoscooter/gateway/
+│           │   ├── GatewayApplication.java
+│           │   └── filter/
+│           │       └── JwtAuthenticationFilter.java
+│           └── resources/
+│               └── application.yaml
+│
+├── auth-service/                              # Auth Service (8081)
+│   ├── pom.xml
+│   └── src/
+│       ├── main/
+│       │   ├── java/com/ecoscooter/auth/
+│       │   │   ├── AuthServiceApplication.java
+│       │   │   ├── config/
+│       │   │   │   └── SecurityConfig.java
+│       │   │   ├── controller/
+│       │   │   │   └── AuthController.java
+│       │   │   ├── dto/
+│       │   │   │   ├── AuthResponse.java (record)
+│       │   │   │   └── LoginRequest.java (record)
+│       │   │   └── service/
+│       │   │       ├── AuthService.java
+│       │   │       └── JwtService.java
+│       │   └── resources/
+│       │       ├── application.yaml
+│       │       └── logback-spring.xml
+│       └── test/
+│           └── java/com/ecoscooter/auth/
+│
+├── scooter-service/                           # Scooter Service (8082)
+│   ├── pom.xml
+│   └── src/
+│       ├── main/
+│       │   ├── java/com/ecoscooter/scooter/
+│       │   │   ├── ScooterServiceApplication.java
+│       │   │   ├── controller/
+│       │   │   │   └── ScooterController.java
+│       │   │   ├── dto/
+│       │   │   │   ├── ScooterDto.java (record)
+│       │   │   │   └── UpdateStatusRequest.java (record)
+│       │   │   ├── entity/
+│       │   │   │   └── Scooter.java (Lombok)
+│       │   │   ├── repository/
+│       │   │   │   └── ScooterRepository.java
+│       │   │   └── service/
+│       │   │       └── ScooterService.java
+│       │   └── resources/
+│       │       ├── application.yaml
+│       │       └── logback-spring.xml
+│       └── test/
+│           └── java/com/ecoscooter/scooter/
+│               └── service/
+│                   └── ScooterServiceTest.java (JUnit 5 + Mockito)
+│
+├── rental-service/                            # Rental Service (8083)
+│   ├── pom.xml
+│   └── src/
+│       ├── main/
+│       │   ├── java/com/ecoscooter/rental/
+│       │   │   ├── RentalServiceApplication.java
+│       │   │   ├── client/
+│       │   │   │   └── ScooterClient.java (FeignClient)
+│       │   │   ├── config/
+│       │   │   │   └── KafkaProducerConfig.java
+│       │   │   ├── controller/
+│       │   │   │   └── RentalController.java
+│       │   │   ├── dto/
+│       │   │   │   ├── RentalDto.java (record)
+│       │   │   │   ├── ScooterDto.java (record)
+│       │   │   │   ├── StartRentalRequest.java (record)
+│       │   │   │   └── UpdateStatusRequest.java (record)
+│       │   │   ├── entity/
+│       │   │   │   └── Rental.java (Lombok)
+│       │   │   ├── event/
+│       │   │   │   └── RentalStartedEvent.java (record)
+│       │   │   ├── repository/
+│       │   │   │   └── RentalRepository.java
+│       │   │   └── service/
+│       │   │       └── RentalService.java
+│       │   └── resources/
+│       │       ├── application.yaml
+│       │       └── logback-spring.xml
+│       └── test/
+│           └── java/com/ecoscooter/rental/
+│
+├── billing-service/                           # Billing Service (8084)
+│   ├── pom.xml
+│   └── src/
+│       ├── main/
+│       │   ├── java/com/ecoscooter/billing/
+│       │   │   ├── BillingServiceApplication.java
+│       │   │   ├── config/
+│       │   │   │   ├── JacksonConfig.java
+│       │   │   │   └── KafkaConsumerConfig.java
+│       │   │   ├── controller/
+│       │   │   │   └── PaymentController.java
+│       │   │   ├── dto/
+│       │   │   │   └── PaymentDto.java (record)
+│       │   │   ├── entity/
+│       │   │   │   └── Payment.java (Lombok)
+│       │   │   ├── event/
+│       │   │   │   └── RentalStartedEvent.java (record)
+│       │   │   ├── listener/
+│       │   │   │   └── RentalEventListener.java (Kafka Consumer)
+│       │   │   ├── repository/
+│       │   │   │   └── PaymentRepository.java
+│       │   │   └── service/
+│       │   │       └── PaymentService.java
+│       │   └── resources/
+│       │       ├── application.yaml
+│       │       └── logback-spring.xml
+│       └── test/
+│           └── java/com/ecoscooter/billing/
+│
+└── k8s/                                       # Kubernetes manifests
+    ├── helm/
+    │   └── microservice/                      # Generic Helm Chart
+    │       ├── Chart.yaml
+    │       ├── values.yaml
+    │       └── templates/
+    │           ├── _helpers.tpl
+    │           ├── deployment.yaml           # С Liveness/Readiness probes
+    │           ├── hpa.yaml                   # Horizontal Pod Autoscaler
+    │           ├── service.yaml
+    │           └── serviceaccount.yaml
+    │
+    └── stateful/                              # Stateful Services
+        ├── postgresql.yaml                    # PostgreSQL StatefulSet + PVC
+        ├── redis.yaml                         # Redis StatefulSet + PVC
+        ├── kafka-zookeeper.yaml               # Kafka + Zookeeper StatefulSets
+        ├── jaeger.yaml                        # Jaeger All-in-One
+        ├── prometheus.yaml                    # Prometheus + Config + RBAC
+        ├── grafana.yaml                       # Grafana + Datasources
+        └── graylog.yaml                       # Graylog + MongoDB + Elasticsearch
+
+=====================================
+Ключевые особенности реализации:
+=====================================
+
+✅ Multi-module Maven проект
+✅ Java 21 с Records для DTO
+✅ Lombok для Entity классов
+✅ Constructor-based Dependency Injection
+✅ Unit тесты (JUnit 5 + Mockito) для Scooter Service
+✅ Spring Cloud (Eureka, Gateway, Config, OpenFeign)
+✅ JWT аутентификация с Redis
+✅ PostgreSQL (отдельная БД для каждого сервиса)
+✅ Apache Kafka для асинхронной коммуникации
+✅ Micrometer Tracing + OpenTelemetry → Jaeger
+✅ Prometheus метрики (actuator endpoints)
+✅ Grafana dashboards
+✅ Logback с GELF appender → Graylog
+✅ Docker multi-stage build
+✅ Generic Helm Chart для микросервисов
+✅ HPA, Liveness/Readiness probes
+✅ Kubernetes manifests для всей инфраструктуры
+
+=====================================
+Основные технологии:
+=====================================
+
+Languages & Frameworks:
+- Java 21
+- Spring Boot 3.3.5
+- Spring Cloud 2023.0.3
+- Maven
+
+Databases:
+- PostgreSQL 16 (scooter_db, rental_db, billing_db)
+- Redis 7 (JWT tokens)
+
+Messaging:
+- Apache Kafka 3.6
+
+Service Discovery & Configuration:
+- Eureka Server
+- Config Server
+- API Gateway (Spring Cloud Gateway)
+
+Observability:
+- Jaeger (Distributed Tracing)
+- Prometheus (Metrics)
+- Grafana (Visualization)
+- Graylog (Logging)
+  - MongoDB (Graylog metadata)
+  - Elasticsearch (Log storage)
+
+DevOps:
+- Docker
+- Kubernetes (Minikube)
+- Helm 3
+
+Testing:
+- JUnit 5
+- Mockito
+- Spring Boot Test
+
+=====================================
+Порты сервисов:
+=====================================
+
+Инфраструктура:
+8761 - Eureka Discovery
+8888 - Config Server
+8080 - API Gateway
+
+Бизнес-сервисы:
+8081 - Auth Service
+8082 - Scooter Service
+8083 - Rental Service
+8084 - Billing Service
+
+Observability:
+16686 - Jaeger UI
+9090  - Prometheus
+3000  - Grafana
+9000  - Graylog
+
+Data Stores:
+5432  - PostgreSQL
+6379  - Redis
+9092  - Kafka
+2181  - Zookeeper
+
+=====================================
+Flow примера использования:
+=====================================
+
+1. Client → API Gateway: POST /auth/login
+   └─> Auth Service генерирует JWT → Redis
+
+2. Client → API Gateway: GET /scooters (с JWT token)
+   └─> Gateway валидирует JWT
+   └─> Scooter Service возвращает список
+
+3. Client → API Gateway: POST /rentals/start (с JWT token)
+   └─> Rental Service:
+       ├─> (Feign) Scooter Service: проверка доступности
+       ├─> (Feign) Scooter Service: обновление статуса → RENTED
+       ├─> Сохранение в rental_db
+       └─> (Kafka) Отправка RentalStartedEvent
+
+4. Billing Service:
+   └─> (Kafka Consumer) Получает RentalStartedEvent
+   └─> Создает Payment в billing_db
+
+5. Observability:
+   ├─> Jaeger: полная трассировка запроса
+   ├─> Prometheus: метрики (latency, throughput)
+   ├─> Grafana: дашборды
+   └─> Graylog: централизованные логи со всех сервисов
+
+=====================================
+
